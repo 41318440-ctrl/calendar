@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>功能網頁 - 真實圖片背景版</title>
+    <style>
+        /* 全域背景：深灰色 */
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #2f3640;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* 雙欄主容器 */
+        .container {
+            display: flex;
+            width: 85%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        /* 左邊區塊：深棕色背景 */
+        .left-panel {
+            flex: 12;
+            padding: 40px;
+            background-color: #4a3728;
+            color: #f5f6fa;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+
+        .quote {
+            font-size: 1.6rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            word-break: break-all;
+        }
+
+        .author {
+            font-size: 1.1rem;
+            opacity: 0.85;
+        }
+
+        /* 右邊區塊：淺黃色基底 */
+        .right-panel {
+            flex: 10;
+            padding: 40px;
+            background-color: #fcf3db;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-left: 1px solid #e0d4be;
+        }
+
+        /* 圓形時鐘：已更換為絕對失效不了的網路雲朵圖片 */
+        .clock {
+            width: 220px;
+            height: 220px;
+            border: 8px solid #3d3d3d;
+            border-radius: 50%;
+            position: relative;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            background-image: url('https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=500');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* 時鐘中心紅點 */
+        .clock::after {
+            content: '';
+            width: 12px;
+            height: 12px;
+            background: #c0392b;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        /* 時鐘數字 */
+        .number {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.2rem;
+            padding: 8px;
+            box-sizing: border-box;
+            z-index: 2;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .n1  { transform: rotate(30deg);  } .n1  span { display: inline-block; transform: rotate(-30deg);  }
+        .n2  { transform: rotate(60deg);  } .n2  span { display: inline-block; transform: rotate(-60deg);  }
+        .n3  { transform: rotate(90deg);  } .n3  span { display: inline-block; transform: rotate(-90deg);  }
+        .n4  { transform: rotate(120deg); } .n4  span { display: inline-block; transform: rotate(-120deg); }
+        .n5  { transform: rotate(150deg); } .n5  span { display: inline-block; transform: rotate(-150deg); }
+        .n6  { transform: rotate(180deg); } .n6  span { display: inline-block; transform: rotate(-180deg); }
+        .n7  { transform: rotate(210deg); } .n7  span { display: inline-block; transform: rotate(-210deg); }
+        .n8  { transform: rotate(240deg); } .n8  span { display: inline-block; transform: rotate(-240deg); }
+        .n9  { transform: rotate(270deg); } .n9  span { display: inline-block; transform: rotate(-270deg); }
+        .n10 { transform: rotate(300deg); } .n10 span { display: inline-block; transform: rotate(-300deg); }
+        .n11 { transform: rotate(330deg); } .n11 span { display: inline-block; transform: rotate(-330deg); }
+        .n12 { transform: rotate(0deg);   } .n12 span { display: inline-block; transform: rotate(0deg);    }
+
+        /* 指針設定 */
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom;
+            background: #1a252f;
+            border-radius: 4px;
+            z-index: 5;
+            box-shadow: 0 0 2px rgba(255,255,255,0.5);
+        }
+
+        .hour-hand { width: 6px; height: 55px; margin-left: -3px; }
+        .min-hand { width: 4px; height: 80px; margin-left: -2px; background: #57606f; }
+        .sec-hand { width: 2px; height: 90px; margin-left: -1px; background: #d63031; }
+
+        /* 數字電子鐘 */
+        .digital-time {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #2c3e50;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 4px 14px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            font-family: monospace;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* 手撕日曆卡片：已更換為絕對失效不了的網路森林圖片 */
+        .calendar-card {
+            width: 160px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            border: 1px solid #d1ccc0;
+            background-image: url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=500');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .calendar-card .cal-top {
+            width: 100%;
+            background-color: #4a3728;
+            height: 15px;
+            z-index: 3;
+        }
+
+        .calendar-card .cal-meta {
+            font-size: 0.9rem;
+            color: #2c3e50;
+            font-weight: bold;
+            margin-top: 12px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.9), -1px -1px 3px rgba(255, 255, 255, 0.9);
+        }
+
+        .calendar-card .cal-date {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #c0392b; 
+            line-height: 1;
+            margin: 8px 0;
+            position: relative;
+            z-index: 2;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.9);
+        }
+
+        .calendar-card .cal-day {
+            font-size: 1rem;
+            color: #2c3e50;
+            font-weight: bold;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 2px 14px;
+            border-radius: 12px;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="left-panel">
+            <div class="quote" id="quote">載入中...</div>
+            <div class="author" id="author"></div>
+        </div>
+
+        <div class="right-panel">
+            <div class="clock">
+                <div class="number n1"><span>1</span></div>
+                <div class="number n2"><span>2</span></div>
+                <div class="number n3"><span>3</span></div>
+                <div class="number n4"><span>4</span></div>
+                <div class="number n5"><span>5</span></div>
+                <div class="number n6"><span>6</span></div>
+                <div class="number n7"><span>7</span></div>
+                <div class="number n8"><span>8</span></div>
+                <div class="number n9"><span>9</span></div>
+                <div class="number n10"><span>10</span></div>
+                <div class="number n11"><span>11</span></div>
+                <div class="number n12"><span>12</span></div>
+
+                <div class="hand hour-hand" id="hour-hand"></div>
+                <div class="hand min-hand" id="min-hand"></div>
+                <div class="hand sec-hand" id="sec-hand"></div>
+            </div>
+
+            <div class="digital-time" id="digital-time">00:00:00</div>
+
+            <div class="calendar-card">
+                <div class="cal-top"></div>
+                <div class="cal-meta" id="cal-meta">0000年 00月</div>
+                <div class="cal-date" id="cal-date">00</div>
+                <div class="cal-day" id="cal-day">星期一</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 佳句資料庫
+        const quotes = [
+            { text: "「千里之行，始於足下。」", from: "老子" },
+            { text: "「不飛則已，一飛衝天；不鳴則已，一鳴驚人。」", from: "《史記》" },
+            { text: "「生於憂患，而死於安樂也。」", from: "孟子" },
+            { text: "「不忘初心，方得始終。」", from: "《華嚴經》" },
+            { text: "「知之者不如好之者，好之者不如樂之者。」", from: "孔子" },
+            { text: "「歲寒，然後知松柏之後凋也。」", from: "孔子" },
+            { text: "「己所不欲，勿施於人。」", from: "孔子" },
+            { text: "「三人行，必有我師焉。」", from: "孔子" },
+            { text: "「學而不思則罔，思而不學則殆。」", from: "孔子" },
+            { text: "「溫故而知新，可以為師矣。」", from: "孔子" },
+            { text: "「人無遠慮，必有近憂。」", from: "孔子" },
+            { text: "「名不正，則言不順；言不順，則事不成。」", from: "孔子" },
+            { text: "「敏而好學，不恥下問。」", from: "孔子" },
+            { text: "「天行健，君子以自強不息。」", from: "《易經》" },
+            { text: "「地勢坤，君子以厚德載物。」", from: "《易經》" },
+            { text: "「合抱之木，生於毫末。」", from: "老子" },
+            { text: "「大巧若拙，大音希聲。」", from: "老子" },
+            { text: "「上善若水，水善利萬物而不爭。」", from: "老子" },
+            { text: "「禍兮福之所倚，福兮禍之所伏。」", from: "老子" },
+            { text: "「知人者智，自知者明。」", from: "老子" },
+            { text: "「勝人者有力，自勝者強。」", from: "老子" },
+            { text: "「信言不美，美言不信。」", from: "老子" },
+            { text: "「天地有大美而不言。」", from: "莊子" },
+            { text: "「吾生也有涯，而知也無涯。」", from: "莊子" },
+            { text: "「順天應人，隨遇而安。」", from: "莊子" },
+            { text: "「窮則獨善其身，達則兼濟天下。」", from: "孟子" },
+            { text: "「鍥而舍之，朽木不折；鍥而不舍，金石可鏤。」", from: "荀子" },
+            { text: "「蓬生麻中，不扶而直。」", from: "荀子" },
+            { text: "「不積跬步，無以至千里。」", from: "荀子" },
+            { text: "「凡事預則立，不預則廢。」", from: "《禮記》" },
+            { text: "「玉不琢，不成器；人不學，不知義。」", from: "《禮記》" },
+            { text: "「博學之，審問之，慎思之，明辨之，篤行之。」", from: "《禮記》" },
+            { text: "「長風破浪會有時，直掛雲帆濟滄海。」", from: "李白" },
+            { text: "「清水出芙蓉，天然去雕飾。」", from: "李白" },
+            { text: "「會當凌絕頂，一覽眾山小。」", from: "杜甫" },
+            { text: "「讀書破萬卷，下筆如有神。」", from: "杜甫" },
+            { text: "「出淤泥而不染，濯清漣而不妖。」", from: "周敦頤" },
+            { text: "「落紅不是無情物，化作春泥更護花。」", from: "龔自珍" },
+            { text: "「不畏浮雲遮望眼，自緣身在最高層。」", from: "王安石" },
+            { text: "「山重水複疑無路，柳暗花明又一村。」", from: "陸游" },
+            { text: "「紙上得來終覺淺，絕知此事要躬行。」", from: "陸游" },
+            { text: "「橫看成嶺側成峰，遠近高低各不同。」", from: "蘇軾" },
+            { text: "「但願人長久，千里共嬋娟。」", from: "蘇軾" },
+            { text: "「回首向來蕭瑟處，歸去，也無風雨也無晴。」", from: "蘇軾" },
+            { text: "「大江東去，浪淘盡，千古風流人物。」", from: "蘇軾" },
+            { text: "「舊書不厭百回讀，熟讀深思子自知。」", from: "蘇軾" },
+            { text: "「少壯不努力，老大徒傷悲。」", from: "《漢樂府》" },
+            { text: "「莫等閒，白了少年頭，空悲切。」", from: "岳飛" },
+            { text: "「路漫漫其修遠兮，吾將上下而求索。」", from: "屈原" },
+            { text: "「尺有所短，寸有所長。」", from: "《楚辭》" },
+            { text: "「失之毫釐，謬以千里。」", from: "《史記》" },
+            { text: "「桃李不言，下自成蹊。」", from: "《史記》" },
+            { text: "「項莊舞劍，意在沛公。」", from: "《史記》" },
+            { text: "「人固有一死，或重於泰山，或輕於鴻毛。」", from: "《史記》" },
+            { text: "「不入虎穴，焉得虎子。」", from: "《後漢書》" },
+            { text: "「有志者事竟成。」", from: "《後漢書》" },
+            { text: "「精誠所至，金石為開。」", from: "《後漢書》" },
+            { text: "(非淡泊無以明志，非寧靜無以致遠。」", from: "諸葛亮" },
+            { text: "「鞠躬盡瘁，死後已。」", from: "諸葛亮" },
+            { text: "「勿以惡小而為之，勿以善小而不為。」", from: "劉備" },
+            { text: "「近朱者赤，近墨者黑。」", from: "傅玄" },
+            { text: "「採菊東籬下，悠然見南山。」", from: "陶淵明" },
+            { text: "「盛年不重來，一日難再晨。」", from: "陶淵明" },
+            { text: "「欲窮千里目，更上一層樓。」", from: "王之渙" },
+            { text: "「海內存知己，天涯若比鄰。」", from: "王勃" },
+            { text: "「落霞與孤鶩齊飛，秋水共長天一色。」", from: "王勃" },
+            { text: "「誰言寸草心，報得三春暉。」", from: "孟郊" },
+            { text: "「野火燒不盡，春風吹又生。」", from: "白居易" },
+            { text: "「同是天涯淪落人，相逢何必曾相識。」", from: "白居易" },
+            { text: "「春蠶到死絲方盡，蠟炬成灰淚始乾。」", from: "李商隱" },
+            { text: "「夕陽無限好，只是近黃昏。」", from: "李商隱" },
+            { text: "「身無彩鳳雙飛翼，心有靈犀一點通。」", from: "李商隱" },
+            { text: "「十年樹木，百年樹人。」", from: "《管子》" },
+            { text: "「海闊憑魚躍，天高任鳥飛。」", from: "古德" },
+            { text: "「踏破鐵鞋無覓處，得來全不費工夫。」", from: "《水滸傳》" },
+            { text: "「滿招損，謙受益。」", from: "《尚書》" },
+            { text: "「與朋友交，言而有信。」", from: "論語" },
+            { text: "「敏於事而慎於言。」", from: "論語" },
+            { text: "「人不知而不慍，不亦君子乎？」", from: "論語" },
+            { text: "「先天下之憂而憂，後天下之樂而樂。」", from: "范仲淹" },
+            { text: "「風聲雨聲讀書聲聲聲入耳，家事國事天下事事事關心。」", from: "顧憲成" },
+            { text: "「天下興亡，匹夫有責。」", from: "顧炎武" },
+            { text: "「明日復明日，明日何其多。」", from: "錢鶴灘" },
+            { text: "「千淘萬漉雖辛苦，吹盡狂沙始到金。」", from: "劉禹錫" },
+            { text: "「沉舟側畔千帆過，病樹前頭萬木春。」", from: "劉禹錫" },
+            { text: "「東邊日出西邊雨，道是無晴卻有晴。」", from: "劉禹錫" },
+            { text: "「獨在異鄉為異客，每逢佳節倍思親。」", from: "王維" },
+            { text: "「明月松間照，清泉石上流。」", from: "王維" },
+            { text: "「勸君更盡一杯酒，西出陽關無故人。」", from: "王維" },
+            { text: "「生當作人傑，死亦為鬼雄。」", from: "李清照" },
+            { text: "「尋尋覓覓，冷冷清清，淒淒慘慘戚戚。」", from: "李清照" },
+            { text: "「物是人非事事休，欲語淚先流。」", from: "李清照" },
+            { text: "「兩情若是久長時，又豈在朝朝暮暮。」", from: "秦觀" },
+            { text: "「衣帶漸寬終不悔，為伊消得人憔悴。」", from: "柳永" },
+            { text: "「眾裡尋他千百度，驀然回首，那人卻在，燈火闌珊處。」", from: "辛棄疾" },
+            { text: "「金玉其外，敗絮心中。」", from: "劉基" },
+            { text: "「臨淵羨魚，不如退而結網。」", from: "《董仲舒》" },
+            { text: "「聽君一席話，勝讀十年書。」", from: "成語" },
+            { text: "「熟能生巧，巧能生精。」", from: "俗諺" }
+        ];
+
+        // 隨機更換佳句的函式
+        function changeQuote() {
+            if (quotes.length === 0) return;
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            document.getElementById('quote').innerText = randomQuote.text;
+            document.getElementById('author').innerText = `— ${randomQuote.from}`;
+        }
+
+        // 時鐘與日曆更新函式
+        function updateClockAndCalendar() {
+            const now = new Date();
+
+            // 1. 更新日曆資料
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const date = String(now.getDate()).padStart(2, '0');
+            const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const dayName = days[now.getDay()];
+
+            document.getElementById('cal-meta').innerText = `${year}年 ${month}月`;
+            document.getElementById('cal-date').innerText = date;
+            document.getElementById('cal-day').innerText = dayName;
+
+            // 2. 更新傳統時鐘角度
+            const seconds = now.getSeconds();
+            const minutes = now.getMinutes();
+            const hours = now.getHours();
+
+            const secDegrees = (seconds / 60) * 360;
+            const minDegrees = ((minutes / 60) * 360) + ((seconds / 60) * 6);
+            const hourDegrees = ((hours % 12) / 12) * 360 + ((minutes / 60) * 30);
+
+            document.getElementById('sec-hand').style.transform = `rotate(${secDegrees}deg)`;
+            document.getElementById('min-hand').style.transform = `rotate(${minDegrees}deg)`;
+            document.getElementById('hour-hand').style.transform = `rotate(${hourDegrees}deg)`;
+
+            // 3. 更新下方的數字時鐘文字
+            const dispHours = String(hours).padStart(2, '0');
+            const dispMinutes = String(minutes).padStart(2, '0');
+            const dispSeconds = String(seconds).padStart(2, '0');
+            document.getElementById('digital-time').innerText = `${dispHours}:${dispMinutes}:${dispSeconds}`;
+        }
+
+        // --- 初始化執行 ---
+        changeQuote();
+        updateClockAndCalendar();
+
+        // --- 定時器設定 ---
+        setInterval(updateClockAndCalendar, 1000); // 每秒更新時鐘
+        setInterval(changeQuote, 60000);           // 每分鐘更換佳句
+    </script>
+</body>
+</html>
